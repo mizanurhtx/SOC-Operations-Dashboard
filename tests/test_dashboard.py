@@ -9,6 +9,7 @@ deterministic generator (seed 42), so tests never touch alerts.db and
 never depend on the day they run.
 """
 
+import re
 import sqlite3
 
 import pytest
@@ -96,6 +97,11 @@ def test_alert_detail_returns_200_with_timeline(client):
     assert b"Timeline" in r.data
     assert b"Recommended next step" in r.data
     assert b"MITRE" in r.data
+    # The "Related events" count must match the timeline entries shown —
+    # a count the timeline contradicts is a data bug, not a display quirk.
+    shown = int(re.search(rb"Related events</th><td>(\d+)</td>", r.data).group(1))
+    entries = len(re.findall(rb"<li><strong>", r.data))
+    assert shown == entries
 
 
 def test_alert_detail_404_for_missing_id(client):

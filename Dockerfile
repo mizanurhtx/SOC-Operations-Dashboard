@@ -11,9 +11,9 @@ COPY tools/ tools/
 COPY templates/ templates/
 COPY static/ static/
 
-# The database is created and seeded on first start. Mount a volume at
-# /app/data and set DB_PATH if you want the data to survive restarts.
-ENV FLASK_APP=app.py
+# The database is created and seeded on first start. To keep it across
+# restarts, mount a volume at /app/data and set DB_PATH, for example:
+#   docker run -v soc-data:/app/data -e DB_PATH=/app/data/alerts.db -p 5000:5000 soc-dashboard
 ENV HOST=0.0.0.0
 EXPOSE 5000
 

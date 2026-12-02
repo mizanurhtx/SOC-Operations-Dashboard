@@ -8,14 +8,14 @@
 
 ## Reporting a vulnerability
 
-If you find a security issue in this repository, please report it by opening a GitHub issue with the label `security`, or by contacting the repository owner through GitHub. Do not include exploit code for a live system, and do not test the tools against systems you do not own or have explicit permission to test.
+If you find a security issue in this repository, please report it by opening a GitHub issue with the label `security`, or by contacting the repository owner through GitHub. Do not include exploit code for a live system, and do not test the app against systems you do not own or have explicit permission to test.
 
 ## Scope and design notes
 
-- These are **defensive** tools. They read files and logs, classify data, and generate reports. They do not scan networks, exploit systems, or modify production state (the file integrity tool writes only its own baseline files).
-- The tools use only the Python standard library. There are no third-party dependencies in the tools themselves, which keeps the supply-chain surface minimal.
-- No credentials, tokens, or API keys are stored in this repository. External IP enrichment is an opt-in code hook with no bundled provider.
-- Private IP addresses are never transmitted to external services: `enrich_with_provider` raises `ValueError` for private, loopback, link-local, reserved, and multicast addresses.
-- Sample data is synthetic. All sample IPs are RFC 5737 documentation addresses; all sample domains are fictional.
-- The file integrity baseline is protected by a companion SHA-256 digest file; a tampered baseline is rejected rather than trusted.
-- Secrets scanning and Dependabot should be enabled on the GitHub repository after publication (see README section 18).
+- This is a **local demo web app**, not a production system. It has no authentication, no roles, and no audit log. Anyone who can reach the server sees every alert. Do not expose it to the internet as-is; put it behind a reverse proxy with auth if you deploy it.
+- All database queries use parameterized SQL. Filter and search input from the query string is bound as parameters, never interpolated into SQL, and Jinja2 auto-escapes everything rendered in templates.
+- The Flask dev server is used (`debug=False`, binds `127.0.0.1` by default). For real use, run it behind Gunicorn or uWSGI.
+- The app depends on Flask and its normal dependencies (Werkzeug, Jinja2, click, blinker, itsdangerous, MarkupSafe), all pinned in `requirements.txt`. There are no other third-party dependencies.
+- All data is synthetic: hostnames are invented, external IPs are RFC 5737 documentation addresses, usernames are invented. Nothing real is stored, and the generated database (`alerts.db`) is gitignored, never committed.
+- No credentials, tokens, or API keys are stored in this repository.
+- Secrets scanning and Dependabot alerts are enabled on the GitHub repository.

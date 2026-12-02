@@ -245,6 +245,10 @@ def generate_alerts(seed=42, count=200):
         resolved_hours = None
         if status == "Closed":
             resolved_hours = round(rng.uniform(0.5, 72.0), 1)
+        # The timeline for this alert has n_events entries, and the stored
+        # event_count is that same number — never a separate random value,
+        # or the detail page would show a count its timeline contradicts.
+        n_events = rng.randint(3, 5)
         alert = {
             "title": title,
             "severity": severity,
@@ -256,14 +260,13 @@ def generate_alerts(seed=42, count=200):
             "tactic": tactic,
             "first_seen": first_seen.isoformat(timespec="seconds"),
             "last_seen": last_seen.isoformat(timespec="seconds"),
-            "event_count": rng.randint(3, 18),
+            "event_count": n_events,
             "description": desc,
             "recommendation": rec,
             "resolved_hours": resolved_hours,
         }
         alerts.append(alert)
         # 3-5 timeline events, in order, between first and last seen.
-        n_events = rng.randint(3, 5)
         span = (last_seen - first_seen).total_seconds()
         for j in range(n_events):
             ts = first_seen + timedelta(seconds=span * j / max(n_events - 1, 1))

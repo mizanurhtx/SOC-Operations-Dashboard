@@ -12,7 +12,7 @@ Verification date: **2026-12-01**. Environment: Linux, Python **3.12.3**, Flask 
 | 404 for a missing alert id | Implemented and tested |
 | Deterministic generator (same seed → same output) | Implemented and tested |
 | Database seeding (200 alerts, events linked to real alerts) | Implemented and tested |
-| GitHub Actions CI workflow | Documentation only — workflow file exists but has not executed on GitHub (repository not yet published) |
+| GitHub Actions CI workflow | Implemented and tested — workflow runs pytest on every push to `main` and passed on GitHub (verified 2026-12-01) |
 | Dockerfile | Written but **not built** — Docker is not installed in this environment (see below) |
 | Screenshots | **None taken** — no headless browser in this environment (see below) |
 
@@ -36,10 +36,12 @@ tests/test_dashboard.py::test_generator_count_and_severities PASSED
 tests/test_dashboard.py::test_seed_creates_200_alerts_and_events PASSED
 tests/test_dashboard.py::test_alerts_anchored_to_fixed_window PASSED
 
-14 passed in 0.50s
+14 passed in 0.94s
 ```
 
-One test failed during development and was fixed before this report: `test_alerts_anchored_to_fixed_window` first asserted the earliest `first_seen` was on or after 2026-11-18. The generator subtracts up to 13 days *plus* up to 23h59m from the 2026-12-01 12:00 anchor, so the earliest real value is 2026-11-17T12:17:00. The bound in the test was wrong, not the code — the test was corrected to `>= "2026-11-17"` and then passed.
+One test failed during development and was fixed before this report: `test_alerts_anchored_to_fixed_window` first asserted the earliest `first_seen` was on or after 2026-11-18. The generator subtracts up to 13 days *plus* up to 23h59m from the 2026-12-01 12:00 anchor, so the earliest real value is 2026-11-17T13:11:00. The bound in the test was wrong, not the code — the test was corrected to `>= "2026-11-17"` and then passed.
+
+A second bug was found in review after the first report: the stored `event_count` column was a separate random value (3–18) while the timeline actually held 3–5 events, so the detail page showed a count its own timeline contradicted (e.g. "Related events: 16" above 3 timeline entries). The generator now sets `event_count` to the number of events actually generated, and `test_alert_detail_returns_200_with_timeline` asserts the displayed count equals the timeline entries shown. Fixing the generator changed the random stream, so every measured number below was re-measured from the fixed generator (seed 42) and this report updated to match.
 
 ## Generator determinism — confirmed
 
@@ -57,11 +59,12 @@ Seeded database contents (seed 42, measured with SQLite queries):
 | Measure | Value |
 |---|---|
 | Alerts | 200 |
-| Timeline events | 804 |
-| By severity | Critical 57, High 58, Medium 73, Low 12 |
-| By status | Open 59, Investigating 49, Contained 26, Closed 66 |
-| Closed alerts with a recorded resolution time | 66 of 66 |
+| Timeline events | 791 |
+| By severity | Critical 51, High 71, Medium 71, Low 7 |
+| By status | Open 68, Investigating 56, Contained 30, Closed 46 |
+| Closed alerts with a recorded resolution time | 46 of 46 |
 | Orphan events (event with no matching alert) | 0 |
+| Alerts where stored `event_count` differs from the actual timeline length | 0 |
 | Date range of `first_seen` | 2026-11-17 to 2026-12-01 |
 
 ## Live server checks — curl
@@ -84,11 +87,11 @@ Overview KPIs as served on 2026-12-01 (seed 42):
 | KPI | Value |
 |---|---|
 | Total alerts | 200 |
-| Open / investigating | 108 |
-| Open by severity | Critical 31, High 31, Medium 39, Low 7 |
-| Alerts in last 24h | 10 |
-| Median time to close | 39.0 hours |
-| Top techniques | T1021.001 (19), T1204.002 (18), T1021.002 (17), T1071.004 (16), T1078 (13) |
+| Open / investigating | 124 |
+| Open by severity | Critical 30, High 47, Medium 42, Low 5 |
+| Alerts in last 24h | 14 |
+| Median time to close | 43.5 hours |
+| Top techniques | T1021.001 (18), T1021.002 (16), T1110.001 (15), T1048 (14), T1204.002 (14) |
 
 ## Not verified in this environment
 

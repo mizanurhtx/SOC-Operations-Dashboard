@@ -5,6 +5,7 @@ Run it:
 
     python -m venv .venv && source .venv/bin/activate
     pip install -r requirements.txt
+    pip install -r requirements-dev.txt   # only needed for the tests
     python app.py
 
 Then open http://127.0.0.1:5000. The SQLite database (alerts.db) is
@@ -63,6 +64,8 @@ def ensure_db(app):
         finally:
             conn.close()
     if needs_seed:
+        parent = os.path.dirname(os.path.abspath(db_path))
+        os.makedirs(parent, exist_ok=True)
         seed_db(db_path)
         app.logger.info("Seeded database at %s", db_path)
 
@@ -131,6 +134,10 @@ def create_app(db_path=None):
     app = Flask(__name__)
     if db_path:
         app.config["DB_PATH"] = db_path
+    elif os.environ.get("DB_PATH"):
+        # Lets Docker (or any deployment) point the database at a mounted
+        # volume, e.g. DB_PATH=/app/data/alerts.db.
+        app.config["DB_PATH"] = os.environ["DB_PATH"]
 
     @app.before_request
     def _open_db():

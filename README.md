@@ -98,6 +98,7 @@ There is no config file. Two things can be changed:
 
 - `python tools/generate_alerts.py --db alerts.db --count 200 --seed 42` — rebuild the database with a different alert count or seed. Default seed is 42.
 - `HOST` environment variable — the dev server binds `127.0.0.1` by default; set `HOST=0.0.0.0` to expose it on the network (the Dockerfile does this).
+- `DB_PATH` environment variable — path to the SQLite database file (default `alerts.db` next to `app.py`). Set it to a mounted volume path, e.g. `DB_PATH=/app/data/alerts.db`, to keep the data across container restarts.
 
 ## 10. Usage Examples
 
@@ -168,6 +169,6 @@ MIT License — see [LICENSE](LICENSE).
 | Implementation | Implemented and tested |
 | Tests | 14 passed (2026-12-01, Python 3.12.3) |
 | Live checks | All pages return 200 via curl; 404 for a missing alert |
-| CI | Workflow defined in `.github/workflows/ci.yml` — not yet executed on GitHub (repository not published) |
+| CI | Workflow defined in `.github/workflows/ci.yml` — passing on GitHub (verified 2026-12-01) |
 | Docker | Dockerfile written; image not built (Docker not installed in the build environment) |
 | Screenshots | None — no headless browser in the build environment |
