@@ -129,6 +129,8 @@ Captured 2026-12-01 from the app running locally (`python app.py`, seeded with t
 
 *Alert detail page (Alert #1, "Phishing email link clicked by user") — severity, status, host, user, source IP, MITRE technique, related-event count, and the event timeline.*
 
+Step-by-step walkthrough with a 2-minute demo script: [docs/demonstrations/dashboard-walkthrough.md](docs/demonstrations/dashboard-walkthrough.md). It also documents the one step the app does not do — recording an investigation outcome (no status-change function exists yet).
+
 ## 12. Testing Instructions
 
 ```bash
