@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SOC Operations Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1><a href="{{ url_for('overview') }}">SOC Operations Dashboard</a></h1>
+    <nav>
+      <a href="{{ url_for('overview') }}">Overview</a>
+      <a href="{{ url_for('alerts') }}">Alerts</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>All data is synthetic — generated for demonstration. No real people,
+    hosts, or indicators. See <a href="https://github.com/mizanurhtx/SOC-Operations-Dashboard">the repository</a>
+    for the generator and sources.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Overview — SOC Operations Dashboard{% endblock %}
+{% block content %}
+<h2>Overview</h2>
+<p class="subtitle">Alert queue for the last 14 days (synthetic data, anchored to 2026-12-01).</p>
+
+<section class="kpis">
+  <div class="kpi"><span class="kpi-value">{{ total }}</span><span class="kpi-label">Total alerts</span></div>
+  <div class="kpi"><span class="kpi-value">{{ open_count }}</span><span class="kpi-label">Open / investigating</span></div>
+  <div class="kpi"><span class="kpi-value">{{ last_24h }}</span><span class="kpi-label">Alerts in last 24h</span></div>
+  <div class="kpi"><span class="kpi-value">{% if median_close is not none %}{{ median_close }}h{% else %}—{% endif %}</span><span class="kpi-label">Median time to close</span></div>
+</section>
+
+<section class="grid">
+  <div class="card">
+    <h3>Open alerts by severity</h3>
+    {{ severity_svg|safe }}
+    <table class="plain">
+      {% for sev in ["Critical", "High", "Medium", "Low"] %}
+      <tr><td><span class="sev sev-{{ sev|lower }}">{{ sev }}</span></td><td>{{ by_sev.get(sev, 0) }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h3>Top MITRE ATT&amp;CK techniques</h3>
+    <table class="plain">
+      <tr><th>Technique</th><th>Tactic</th><th>Alerts</th></tr>
+      {% for t in top_techniques %}
+      <tr><td>{{ t.technique }}</td><td>{{ t.tactic }}</td><td>{{ t.n }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h3>Alerts per day</h3>
+  {{ daily_svg|safe }}
+</section>
+{% endblock %}

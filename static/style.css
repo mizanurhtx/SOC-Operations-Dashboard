@@ -1,0 +1,103 @@
+/* SOC Operations Dashboard — plain CSS, no frameworks, no external files. */
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  margin: 0;
+  background: #f4f5f7;
+  color: #1f2937;
+  line-height: 1.5;
+}
+
+header {
+  background: #111827;
+  color: #f9fafb;
+  padding: 12px 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 32px;
+}
+
+header h1 { font-size: 1.25rem; margin: 0; }
+header h1 a { color: #f9fafb; text-decoration: none; }
+header nav a { color: #9ca3af; text-decoration: none; margin-right: 16px; }
+header nav a:hover { color: #fff; }
+
+main { max-width: 1024px; margin: 0 auto; padding: 16px 24px 32px; }
+
+footer {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 0 24px 24px;
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+h2 { margin-bottom: 4px; }
+h3 { margin-top: 0; }
+.subtitle { color: #6b7280; margin-top: 0; }
+
+.kpis { display: flex; gap: 16px; flex-wrap: wrap; margin: 16px 0; }
+.kpi {
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 12px 20px;
+  min-width: 140px;
+}
+.kpi-value { display: block; font-size: 1.8rem; font-weight: 700; }
+.kpi-label { color: #6b7280; font-size: 0.85rem; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+.card {
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border-bottom: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; font-size: 0.9rem; }
+th { background: #f9fafb; }
+tr:hover td { background: #f9fafb; }
+table.plain td, table.plain th { border-bottom: none; }
+table.detail { max-width: 720px; }
+table.detail th { width: 160px; }
+
+.sev {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
+}
+.sev-critical { background: #b91c1c; }
+.sev-high { background: #ea580c; }
+.sev-medium { background: #ca8a04; }
+.sev-low { background: #15803d; }
+
+.filters { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; margin: 16px 0; }
+.filters label { display: flex; flex-direction: column; font-size: 0.85rem; color: #4b5563; }
+.filters input, .filters select {
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+.filters button {
+  padding: 7px 16px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.filters a { padding-bottom: 7px; }
+
+.timeline li { margin-bottom: 6px; }
+
+@media (max-width: 700px) {
+  .grid { grid-template-columns: 1fr; }
+  header { flex-direction: column; gap: 8px; }
+}
