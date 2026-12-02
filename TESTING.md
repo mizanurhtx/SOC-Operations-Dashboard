@@ -14,7 +14,7 @@ Verification date: **2026-12-01**. Environment: Linux, Python **3.12.3**, Flask 
 | Database seeding (200 alerts, events linked to real alerts) | Implemented and tested |
 | GitHub Actions CI workflow | Implemented and tested — workflow runs pytest on every push to `main` and passed on GitHub (verified 2026-12-01) |
 | Dockerfile | Written but **not built** — Docker is not installed in this environment (see below) |
-| Screenshots | **None taken** — no headless browser in this environment (see below) |
+| Screenshots | **Captured 2026-12-01** — Overview and alert-detail screenshots in `docs/images/` (see README §11) |
 
 ## pytest — 14 passed, 0 failed
 
@@ -96,4 +96,3 @@ Overview KPIs as served on 2026-12-01 (seed 42):
 ## Not verified in this environment
 
 - **Docker build:** `docker` is not installed (`which docker` returns nothing), so `docker build` was not run. The Dockerfile is written from the Docker reference and follows the same pattern as the app's local run (`python app.py`, `HOST=0.0.0.0`), but the image has not been built or started anywhere. Do not claim otherwise.
-- **Screenshots:** no headless browser is installed (no Chromium, Chrome, Firefox, or `wkhtmltoimage` found in `PATH`), so no screenshot of the Overview page was captured. None was faked; the README says how to take one.

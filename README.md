@@ -119,7 +119,15 @@ Try on the Alerts page: filter `severity=Critical`, filter `status=Closed`, or s
 
 ## 11. Screenshots
 
-No screenshot is included. The build environment for this project has no headless browser installed (no Chromium, Firefox, or `wkhtmltoimage`), so a screenshot could not be captured here, and none was faked. To take one: start the app with `python app.py`, open http://127.0.0.1:5000 in a browser, and capture the Overview page.
+Captured 2026-12-01 from the app running locally (`python app.py`, seeded with the 200 synthetic alerts). No mockups — these are the real pages.
+
+![Alert queue overview](docs/images/alert-queue.png)
+
+*Overview page — the alert queue at a glance: 200 total alerts, 124 open / investigating, 14 in the last 24h, 43.5h median time to close, severity breakdown, and the top MITRE ATT&CK techniques.*
+
+![Alert detail page](docs/images/alert-detail.png)
+
+*Alert detail page (Alert #1, "Phishing email link clicked by user") — severity, status, host, user, source IP, MITRE technique, related-event count, and the event timeline.*
 
 ## 12. Testing Instructions
 
@@ -128,6 +136,8 @@ python -m pytest -v        # 14 tests
 ```
 
 Results as of 2026-12-01: **14 passed, 0 failed**. Full output, curl checks of every page, and the determinism check are in [TESTING.md](TESTING.md).
+
+![pytest output — 14 passed](docs/images/tests.png)
 
 ## 13. Security Considerations
 
@@ -171,4 +181,4 @@ MIT License — see [LICENSE](LICENSE).
 | Live checks | All pages return 200 via curl; 404 for a missing alert |
 | CI | Workflow defined in `.github/workflows/ci.yml` — passing on GitHub (verified 2026-12-01) |
 | Docker | Dockerfile written; image not built (Docker not installed in the build environment) |
-| Screenshots | None — no headless browser in the build environment |
+| Screenshots | Captured 2026-12-01 — see [Screenshots](#11-screenshots) |
