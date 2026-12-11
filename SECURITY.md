@@ -8,7 +8,7 @@
 
 ## Reporting a vulnerability
 
-If you find a security issue in this repository, please report it by opening a GitHub issue with the label `security`, or by contacting the repository owner through GitHub. Do not include exploit code for a live system, and do not test the app against systems you do not own or have explicit permission to test.
+If you find a security vulnerability, **do not open a public GitHub issue containing exploit details, credentials, or sensitive information**. If GitHub's private vulnerability reporting is enabled for this repository, use its **Security → Report a vulnerability** flow. Otherwise, contact the repository owner privately via an established channel and ask for a secure way to share details. Do not test systems you do not own or lack explicit authorization to assess.
 
 ## Scope and design notes
 
@@ -19,3 +19,7 @@ If you find a security issue in this repository, please report it by opening a G
 - All data is synthetic: hostnames are invented, external IPs are RFC 5737 documentation addresses, usernames are invented. Nothing real is stored, and the generated database (`alerts.db`) is gitignored, never committed.
 - No credentials, tokens, or API keys are stored in this repository.
 - Secrets scanning and Dependabot alerts are enabled on the GitHub repository.
+
+## Authentication documentation
+
+The current request flow, credential and token handling status, and safe local Docker example are documented in [docs/authentication.md](docs/authentication.md). No application authentication or authorization is currently implemented.

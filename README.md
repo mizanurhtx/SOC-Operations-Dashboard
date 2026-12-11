@@ -143,7 +143,7 @@ Results as of 2026-12-01: **14 passed, 0 failed**. Full output, curl checks of e
 
 - All queries use parameterized SQL; user input from the filter form never goes into a query string unescaped.
 - Flask `debug` is off and the dev server binds `127.0.0.1` by default.
-- No authentication is built in — this is a local demo, not a multi-user system. Do not expose it to the internet as-is; put it behind a reverse proxy with auth if you deploy it.
+- No authentication is built in — this is a local demo, not a multi-user system. Do not expose it to the internet as-is; put it behind a reverse proxy with auth if you deploy it. See [Authentication and Credential Handling](docs/authentication.md) for the verified request flow, token/credential boundaries, and loopback-only Docker example.
 - All data is synthetic: hostnames are invented, external IPs are from the RFC 5737 documentation ranges, usernames are invented. Nothing real is stored.
 - See [SECURITY.md](SECURITY.md) for the vulnerability-reporting process.
 
