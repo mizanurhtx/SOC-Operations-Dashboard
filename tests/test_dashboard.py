@@ -146,7 +146,48 @@ def test_alerts_anchored_to_fixed_window(client):
     earliest = conn.execute("SELECT MIN(first_seen) FROM alerts").fetchone()[0]
     latest = conn.execute("SELECT MAX(first_seen) FROM alerts").fetchone()[0]
     conn.close()
-    # Anchor is 2026-12-01 12:00; first_seen is anchor minus up to 13 days
-    # plus up to 23h59m, so the earliest possible value is 2026-11-17.
-    assert earliest >= "2026-11-17"
+    assert earliest >= "2026-11-18"
     assert latest <= ANCHOR.isoformat(timespec="seconds")
+
+
+def test_existing_data_survives_reseed_and_startup(tmp_path):
+    path = tmp_path / "alerts.db"
+    seed_db(path, count=3)
+    with pytest.raises(ValueError, match="already contains"):
+        seed_db(path)
+    with sqlite3.connect(path) as conn:
+        assert conn.execute("SELECT count(*) FROM alerts").fetchone()[0] == 3
+        conn.execute("DELETE FROM events")
+        conn.execute("DELETE FROM alerts")
+    create_app(str(path))
+    assert conn.execute("SELECT count(*) FROM alerts").fetchone()[0] == 0
+    conn.close()
+
+
+def test_unrelated_database_is_untouched(tmp_path):
+    path = tmp_path / "other.db"
+    with sqlite3.connect(path) as conn:
+        conn.execute("CREATE TABLE events (data TEXT)")
+        conn.execute("INSERT INTO events VALUES ('original')")
+    conn.close()
+    before = path.read_bytes()
+    with pytest.raises(RuntimeError, match="DB_PATH"):
+        create_app(str(path))
+    assert path.read_bytes() == before
+    with pytest.raises(ValueError):
+        seed_db(path, count=0)
+
+
+def test_bounded_calendar_window():
+    alerts, events = generate_alerts(count=1000)
+    assert len({a["first_seen"][:10] for a in alerts}) == 14
+    assert max(e["ts"] for e in events) <= ANCHOR.isoformat()
+
+
+def test_user_technique_literal_search_and_health(client):
+    assert client.get("/healthz").json == {"status": "ok"}
+    sample = generate_alerts()[0][0]
+    for field in ("username", "technique"):
+        result = client.get("/alerts", query_string={"q": sample[field].upper()})
+        assert sample[field].encode() in result.data
+    assert b"No alerts match" in client.get("/alerts?q=%25").data
