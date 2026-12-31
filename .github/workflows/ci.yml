@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -13,10 +14,13 @@ jobs:
   test:
     name: CI
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.12"
       - name: Install dependencies
@@ -29,3 +33,10 @@ jobs:
           pip-audit -r requirements-dev.txt
       - name: Run tests
         run: python -m pytest -v
+      - name: Smoke-test the dashboard container on loopback
+        run: |
+          docker build -t soc-dashboard:test .
+          docker run --rm -d --name dashboard -p 127.0.0.1:5000:5000 soc-dashboard:test
+          trap 'docker stop dashboard' EXIT
+          curl -fsS --retry 10 --retry-delay 2 --retry-connrefused --retry-all-errors http://127.0.0.1:5000/healthz
+          curl -fsS http://127.0.0.1:5000/alerts/1 | grep 'Timeline'

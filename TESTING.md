@@ -1,5 +1,11 @@
 # Testing Report — SOC Operations Dashboard
 
+Run `python -m pip install -r requirements-dev.txt` and `python -m pytest -q`. The current tests cover data preservation, schema errors, date boundaries, health and literal searches. The default generator uses 14 dates beginning November 18.
+
+## Historical validation record
+
+The sections below record an earlier version. See the current workflow for current results.
+
 Verification date: **2026-12-01**. Environment: Linux, Python **3.12.3**, Flask 3.1.3, pytest 9.2.0. All results below are real output from commands run in this environment; nothing is invented.
 
 ## Test classification
@@ -39,7 +45,7 @@ tests/test_dashboard.py::test_alerts_anchored_to_fixed_window PASSED
 14 passed in 0.94s
 ```
 
-One test failed during development and was fixed before this report: `test_alerts_anchored_to_fixed_window` first asserted the earliest `first_seen` was on or after 2026-11-18. The generator subtracts up to 13 days *plus* up to 23h59m from the 2026-12-01 12:00 anchor, so the earliest real value is 2026-11-17T13:11:00. The bound in the test was wrong, not the code — the test was corrected to `>= "2026-11-17"` and then passed.
+The original generator spanned 15 calendar dates. The current regression test enforces the 14 dates shown in the dashboard and caps event times at the anchor.
 
 A second bug was found in review after the first report: the stored `event_count` column was a separate random value (3–18) while the timeline actually held 3–5 events, so the detail page showed a count its own timeline contradicted (e.g. "Related events: 16" above 3 timeline entries). The generator now sets `event_count` to the number of events actually generated, and `test_alert_detail_returns_200_with_timeline` asserts the displayed count equals the timeline entries shown. Fixing the generator changed the random stream, so every measured number below was re-measured from the fixed generator (seed 42) and this report updated to match.
 

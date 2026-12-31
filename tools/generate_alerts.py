@@ -10,7 +10,7 @@ instance and every timestamp is anchored to a fixed reference date
 This is what the tests rely on, and what makes the seeded database
 reproducible.
 
-Run standalone to (re)build the database:
+Run standalone to create a fresh database:
 
     python tools/generate_alerts.py --db alerts.db [--count 200] [--seed 42]
 """
@@ -234,13 +234,15 @@ def generate_alerts(seed=42, count=200):
         host = _pick_host(rng)
         user = rng.choice(USERS)
         source_ip = _pick_ip(rng)
-        # First seen somewhere in the 14 days before the anchor.
-        first_seen = ANCHOR - timedelta(
-            days=rng.randint(0, 13),
-            hours=rng.randint(0, 23),
-            minutes=rng.randint(0, 59),
-        )
-        last_seen = first_seen + timedelta(minutes=rng.randint(5, 240))
+        # Use exactly fourteen calendar dates, including the partial anchor day.
+        day = rng.randint(0, 13)
+        hour = rng.randint(0, 23)
+        minute = rng.randint(0, 59)
+        if day == 0:
+            hour %= ANCHOR.hour
+            minute = min(minute, 55)
+        first_seen = (ANCHOR - timedelta(days=day)).replace(hour=hour, minute=minute)
+        last_seen = min(ANCHOR, first_seen + timedelta(minutes=rng.randint(5, 240)))
         status = rng.choices(STATUSES, weights=STATUS_WEIGHTS, k=1)[0]
         resolved_hours = None
         if status == "Closed":
@@ -307,13 +309,21 @@ CREATE TABLE IF NOT EXISTS events (
 
 
 def seed_db(db_path, seed=42, count=200):
-    """(Re)build the database from the generator. Deletes existing rows."""
+    """Populate a fresh database atomically. Never replace an existing schema."""
+    if count < 1:
+        raise ValueError("count must be positive")
     alerts, events = generate_alerts(seed=seed, count=count)
     conn = sqlite3.connect(db_path)
     try:
-        conn.executescript(SCHEMA)
-        conn.execute("DELETE FROM events")
-        conn.execute("DELETE FROM alerts")
+        conn.execute("BEGIN IMMEDIATE")
+        if conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone():
+            raise ValueError("database already contains objects, choose a new --db path")
+        for statement in SCHEMA.split(";"):
+            if statement.strip():
+                conn.execute(statement)
+        grouped = [[] for _ in alerts]
+        for event in events:
+            grouped[event["alert_index"]].append(event)
         for idx, alert in enumerate(alerts):
             cur = conn.execute(
                 """INSERT INTO alerts (title, severity, status, host, username,
@@ -330,12 +340,10 @@ def seed_db(db_path, seed=42, count=200):
                 ),
             )
             alert_id = cur.lastrowid
-            for ev in events:
-                if ev["alert_index"] == idx:
-                    conn.execute(
-                        "INSERT INTO events (alert_id, ts, message) VALUES (?,?,?)",
-                        (alert_id, ev["ts"], ev["message"]),
-                    )
+            conn.executemany(
+                "INSERT INTO events (alert_id, ts, message) VALUES (?,?,?)",
+                [(alert_id, ev["ts"], ev["message"]) for ev in grouped[idx]],
+            )
         conn.commit()
     finally:
         conn.close()
@@ -348,7 +356,10 @@ def main():
     parser.add_argument("--count", type=int, default=200)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
-    n = seed_db(args.db, seed=args.seed, count=args.count)
+    try:
+        n = seed_db(args.db, seed=args.seed, count=args.count)
+    except (ValueError, sqlite3.Error) as exc:
+        parser.error(str(exc))
     print("Seeded {} with {} alerts (seed={}).".format(args.db, n, args.seed))
 
 

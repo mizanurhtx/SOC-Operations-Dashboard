@@ -51,23 +51,22 @@ def connect(db_path):
 
 
 def ensure_db(app):
-    """Create and seed the database if it is missing or empty."""
+    """Initialize only a new database. Refuse an incompatible existing file."""
     db_path = get_db_path(app)
-    needs_seed = not os.path.exists(db_path)
-    if not needs_seed:
-        conn = connect(db_path)
-        try:
-            n = conn.execute("SELECT COUNT(*) FROM alerts").fetchone()[0]
-            needs_seed = n == 0
-        except sqlite3.Error:
-            needs_seed = True
-        finally:
-            conn.close()
-    if needs_seed:
-        parent = os.path.dirname(os.path.abspath(db_path))
-        os.makedirs(parent, exist_ok=True)
+    if not os.path.exists(db_path) or os.path.getsize(db_path) == 0:
+        os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
         seed_db(db_path)
         app.logger.info("Seeded database at %s", db_path)
+    conn = connect(db_path)
+    try:
+        conn.execute("SELECT id, title, severity, status, host, username, source_ip, "
+                     "technique, tactic, first_seen, last_seen, event_count, description, "
+                     "recommendation, resolved_hours FROM alerts LIMIT 0")
+        conn.execute("SELECT id, alert_id, ts, message FROM events LIMIT 0")
+    except sqlite3.Error as exc:
+        raise RuntimeError("Cannot read dashboard schema. Check DB_PATH or use a fresh file.") from exc
+    finally:
+        conn.close()
 
 
 def severity_chart(counts):
@@ -149,6 +148,15 @@ def create_app(db_path=None):
         if db is not None:
             db.close()
 
+    @app.get("/healthz")
+    def health():
+        try:
+            g.db.execute("SELECT id FROM alerts LIMIT 1")
+            g.db.execute("SELECT id FROM events LIMIT 1")
+        except sqlite3.Error:
+            return {"status": "unavailable"}, 503
+        return {"status": "ok"}
+
     @app.route("/")
     def overview():
         db = g.db
@@ -218,8 +226,9 @@ def create_app(db_path=None):
             where.append("status = ?")
             params.append(status)
         if q:
-            where.append("(title LIKE ? OR host LIKE ?)")
-            params.extend(["%{}%".format(q), "%{}%".format(q)])
+            where.append("(instr(lower(title), lower(?)) > 0 OR instr(lower(host), lower(?)) > 0 "
+                         "OR instr(lower(username), lower(?)) > 0 OR instr(lower(technique), lower(?)) > 0)")
+            params.extend([q] * 4)
         sql = (
             "SELECT id, title, severity, status, host, username, technique, "
             "first_seen FROM alerts"
@@ -260,6 +269,5 @@ def create_app(db_path=None):
 
 if __name__ == "__main__":
     app = create_app()
-    ensure_db(app)
     # Bind 127.0.0.1 locally; set HOST=0.0.0.0 when running in Docker.
     app.run(host=os.environ.get("HOST", "127.0.0.1"), port=5000, debug=False)

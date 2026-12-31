@@ -11,10 +11,9 @@ COPY tools/ tools/
 COPY templates/ templates/
 COPY static/ static/
 
-# The database is created and seeded on first start. To keep it across
-# restarts, mount a volume at /app/data and set DB_PATH, for example:
-#   docker run -v soc-data:/app/data -e DB_PATH=/app/data/alerts.db -p 5000:5000 soc-dashboard
-ENV HOST=0.0.0.0
+RUN useradd --create-home dashboard && mkdir /app/data && chown dashboard:dashboard /app/data
+USER dashboard
+ENV HOST=0.0.0.0 DB_PATH=/app/data/alerts.db
 EXPOSE 5000
-
+HEALTHCHECK --interval=15s --timeout=5s --start-period=5s --retries=3 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3)"
 CMD ["python", "app.py"]
